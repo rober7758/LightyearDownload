@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="app/resources/AppIcon_512.png" alt="光年下载 Logo" width="110" />
+<img src=""LightyearDownload.png" alt="光年下载 Logo" width="110" />
 
 # 光年下载（Lightyear Download）
 

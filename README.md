@@ -10,7 +10,6 @@
 
 仿照迅雷 / IDM 交互方式的 macOS 多协议下载管理器，支持 HTTP / HTTPS / FTP / BitTorrent / 磁力链接 / HLS，可在任务运行中随时调整线程数。
 
-作者：**黑白罗刹**
 
 </div>
 
@@ -27,7 +26,6 @@
 - **BT 完整支持**：DHT 网络、peer 连接数限制、上下行全局限速、完成后做种
 - **Mac 原生体验**：中文界面、浅色现代风、菜单栏常驻图标（悬停显示实时网速）、关闭窗口可最小化到菜单栏继续后台下载、Cmd+N 新建 / Cmd+, 设置 / 右键菜单
 
-详细版本演进见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 快速开始
 
@@ -36,74 +34,6 @@
 - macOS 14 及以上 + Apple Silicon（M 系列）—— PySide6 6.12 与 libtorrent 2.1 均要求 macOS 14+ / arm64
 - Python 3.11+（开发验证环境为 Python 3.13）
 
-### 源码运行
-
-```bash
-git clone <你的仓库地址>
-cd MacDownloader
-
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-python -m app.main
-# 或直接双击 启动下载器.command（需已建好 .venv）
-```
-
-国内网络安装 PySide6 较慢时，可指定镜像源：
-
-```bash
-pip install -i https://pypi.tuna.tsinghua.edu.cn/simple -r requirements.txt
-```
-
-### 打包成独立 .app
-
-```bash
-./打包.command v183
-# 产物：dist_v183/光年下载.app，可直接双击运行
-```
-
-打包生成的 `.app` 不依赖本机 Python 环境，可复制到其他 Apple Silicon Mac 使用。首次打开若被 macOS 拦截：右键 → 打开，或在「系统设置 → 隐私与安全性」中允许。
-
-> 打包输出使用独立目录 `dist_<版本>`，避免覆盖旧目录时触发 macOS 批量删除确认；`MacDownloader.spec` 中已显式收集 libtorrent 动态库与 yt-dlp 全部子模块，不要随意删减。
-
-## 目录结构
-
-```
-MacDownloader/
-├── app/
-│   ├── main.py                 程序入口
-│   ├── version.py              名称 / 版本 / 作者
-│   ├── core/
-│   │   ├── task.py             统一任务模型
-│   │   ├── http_downloader.py  HTTP/HTTPS/FTP 多线程分块内核
-│   │   ├── bt_downloader.py    libtorrent BT 内核
-│   │   ├── hls_downloader.py   HLS/m3u8 分片下载 + 解密合并
-│   │   ├── hls.py              HLS 播放列表解析
-│   │   ├── video_sniffer.py    视频地址嗅探内核（内置解析 + yt-dlp 引擎）
-│   │   ├── browser_cookies.py  cURL 解析 + 浏览器 Cookie 读取
-│   │   ├── resource_finder.py  失效换源：关键词提取 + 多源搜索 + 评分排序
-│   │   ├── sniffer.py          浏览器插件本地嗅探服务
-│   │   └── manager.py          任务调度 + Qt 信号桥接
-│   ├── ui/
-│   │   ├── main_window.py      主窗口 / 任务列表
-│   │   ├── dialogs.py          新建任务 / 设置 / 线程数对话框
-│   │   ├── sniff_dialog.py     视频嗅探对话框
-│   │   ├── menubar_icon.py     macOS 系统菜单栏图标 + 实时网速
-│   │   ├── icons.py            图标路径解析 + 自绘工具栏图标
-│   │   └── style.py            浅色现代风 QSS 样式
-│   └── resources/
-│       └── AppIcon.icns        应用 LOGO（下载方向箭头）
-├── browser/                    Firefox 扩展 / Safari 书签小工具（见 browser/安装说明.md）
-├── gen_icon.py                 重新生成 LOGO 的脚本（可选）
-├── gen_menubar_icon.py         重新生成菜单栏图标的脚本（可选）
-├── MacDownloader.spec          PyInstaller 打包配置
-├── requirements.txt
-├── 启动下载器.command          源码方式启动
-├── 打包.command                一键生成 .app
-├── test_core.py / test_manager.py / test_sniffer.py   自测脚本
-└── CHANGELOG.md
-```
 
 ## 使用要点
 
@@ -127,18 +57,6 @@ MacDownloader/
 
 线程数不是越高越好：过高会触发服务器限流 / 封禁，也会增加内存和文件句柄占用。
 
-## 自测
-
-```bash
-# 核心多线程下载 / 断点续传（本地起 HTTP 服务，需 requests）
-python3 test_core.py
-
-# 视频嗅探映射 / m3u8 展开 / Cookie 注入（23 项）
-python3 test_sniffer.py
-
-# 管理器 file:// 种子识别 / 协议分发（18 项，需 PySide6）
-./.venv/bin/python test_manager.py
-```
 
 ## 已知限制
 
@@ -148,8 +66,8 @@ python3 test_sniffer.py
 - **需登录鉴权的站点**：需先带入有效 Cookie；无登录态的链接可能抓不到。
 - **不支持迅雷 P2SP 私有协议**（需接入迅雷 CDN，第三方无法实现）。
 - **BT 做种**会持续占用上传带宽，可在设置中关闭。
-- **架构**：打包后的 `.app` 面向 Apple Silicon（arm64）；Intel Mac 需在对应架构上重新打包。
-
+- **架构**：打包后的 `.app` 面向 Apple Silicon（arm64）
+- 
 ## 免责声明
 
 本工具仅供个人学习与技术交流使用。请遵守相关网站的服务条款与所在地区的法律法规，仅下载你有权获取的内容，尊重创作者版权。作者不对因使用本工具产生的任何法律纠纷或损失承担责任。
